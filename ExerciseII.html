@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div>
+        // Province
+        <select id="provinceDropdown">
+            <option disabled selected>Select Province</option>
+        </select>
+
+        // District
+        <select id="districtDropdown" disabled>
+            <option disabled selected>Select District</option>
+        </select>
+
+        // Commune
+        <select id="communeDropdown" disabled>
+            <option disabled selected>Select Commune</option>
+        </select>
+
+        // Village
+        <select id="villageDropdown" disabled>
+            <option disabled selected>Select Village</option>
+        </select>
+        
+        // Button
+        <button id="submitButton" disabled>Submit</button>
+        <button id="resetButton">Reset</button>
+    </div>
+
+    <script>
+        // Use proxy to avoid CORS issues
+        const API_BASE = "https://corsproxy.io/?https://cambo-gazetteer.manethpak.dev/api/v1";
+
+        // helper: fill dropdown with items
+        function fillDropdown(dropdown, items) {
+            let dropdown = document.getElementById(dropdownId);
+            dropdown.innerHTML = "<option disabled selected>Select>Select</option>";
+            items.forEach(item => {
+                let opt = document.createElement("option");
+                opt.value = item.id;
+                opt.textContent = item.name;
+                dropdown.appendChild(opt);
+            });
+            dropdown.disabled = false;
+        }
+
+        // Step 2 When province changes -> load districts
+        document.getElementById("provinceDropdown").addEventListener("change",async function() {
+            let provinceId = this.value;
+            let response = await fetch(API_BASE + "/districts?province=" + provinceId);
+            let data = await res.json();
+            fillDropdown("districtDropdown", data);
+            document.getElementById("communeDropdown").disabled = true;
+            document.getElementById("villageDropdown").disabled = true;
+        });
+
+        // step 3 when district changes -> load communes
+        document.getElementById("districtDropdown").addEventListener("change",async function() {
+            let districtId = this.value;
+            let response = await fetch(API_BASE + "/communes?district=" + districtId);
+            let data = await res.json();
+            fillDropdown("communeDropdown", data);
+            document.getElementById("villageDropdown").disabled = true;
+        });
+
+        // step 4 when commune changes -> load villages
+        document.getElementById("communeDropdown").addEventListener("change",async function() {
+            let communeId = this.value;
+            let response = await fetch(API_BASE + "/villages?commune=" + communeId);
+            let data = await res.json();
+            fillDropdown("villageDropdown", data);
+        });
+
+        // step 5: Submit button -> show selected 
+        document.getElementById("submitButton").addEventListener("click", function() {
+            let province = document.getElementById("provinceDropdown").value;
+            let district = document.getElementById("districtDropdown").value;
+            let commune = document.getElementById("communeDropdown").value;
+            let village = document.getElementById("villageDropdown").value;
+            alert("Selected: Province " + province + ", District " + district + ", Commune " + commune + ", Village " + village);
+        });
+
+        // step 6: Reset button -> reset all dropdowns
+        document.getElementById("resetButton").addEventListener("click", function() {
+            document.getElementById("provinceDropdown").value = "";
+            document.getElementById("districtDropdown").innerHTML = "<option disabled selected>Select District</option>";
+            document.getElementById("communeDropdown").innerHTML = "<option disabled selected>Select Commune</option>";
+            document.getElementById("villageDropdown").innerHTML = "<option disabled selected>Select Village</option>";
+            document.getElementById("districtDropdown").disabled = true;
+            document.getElementById("communeDropdown").disabled = true;
+            document.getElementById("villageDropdown").disabled = true;
+            loadProvinces();
+        });
+
+        //Initial page
+        loadProvinces();
+    </script>
+</body>
+</html>

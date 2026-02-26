@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=<p>, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>This is page B</h1>
+    <script>
+        if (window.opener) {
+            window.opener.location.href = "pageC.html";
+        }
+    </script>
+</body>
+</html>
